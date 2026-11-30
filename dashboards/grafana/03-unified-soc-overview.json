@@ -1,0 +1,568 @@
+{
+  "panels": [
+    {
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "splunk-rest-api"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 1
+              },
+              {
+                "color": "red",
+                "value": 10
+              }
+            ]
+          }
+        }
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 6,
+        "x": 0,
+        "y": 0
+      },
+      "id": 1,
+      "targets": [
+        {
+          "columns": [
+            {
+              "selector": "crit_nids",
+              "text": "Critiques NIDS",
+              "type": "number"
+            }
+          ],
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "splunk-rest-api"
+          },
+          "filters": [],
+          "format": "table",
+          "global_query_id": "",
+          "parser": "backend",
+          "refId": "A",
+          "root_selector": "",
+          "source": "url",
+          "type": "csv",
+          "url": "https://192.168.20.30:8089/services/search/jobs/export",
+          "url_options": {
+            "method": "GET",
+            "params": [
+              {
+                "key": "search",
+                "value": "search index=nids_suricata event_type=alert alert.severity=1 src_ip=\"$src_ip\" | stats count as crit_nids"
+              },
+              {
+                "key": "output_mode",
+                "value": "csv"
+              },
+              {
+                "key": "earliest_time",
+                "value": "${__from:date:seconds}"
+              },
+              {
+                "key": "latest_time",
+                "value": "${__to:date:seconds}"
+              }
+            ]
+          }
+        }
+      ],
+      "title": "Alertes Critiques NIDS (Suricata Sev 1)",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "splunk-rest-api"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 1
+              },
+              {
+                "color": "red",
+                "value": 5
+              }
+            ]
+          }
+        }
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 6,
+        "x": 6,
+        "y": 0
+      },
+      "id": 2,
+      "targets": [
+        {
+          "columns": [
+            {
+              "selector": "crit_hids",
+              "text": "Critiques HIDS",
+              "type": "number"
+            }
+          ],
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "splunk-rest-api"
+          },
+          "filters": [],
+          "format": "table",
+          "global_query_id": "",
+          "parser": "backend",
+          "refId": "A",
+          "root_selector": "",
+          "source": "url",
+          "type": "csv",
+          "url": "https://192.168.20.30:8089/services/search/jobs/export",
+          "url_options": {
+            "method": "GET",
+            "params": [
+              {
+                "key": "search",
+                "value": "search index=hids_wazuh | where tonumber('rule.level')>=10 | stats count as crit_hids"
+              },
+              {
+                "key": "output_mode",
+                "value": "csv"
+              },
+              {
+                "key": "earliest_time",
+                "value": "${__from:date:seconds}"
+              },
+              {
+                "key": "latest_time",
+                "value": "${__to:date:seconds}"
+              }
+            ]
+          }
+        }
+      ],
+      "title": "Alertes Critiques HIDS (Wazuh Level >= 10)",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "splunk-rest-api"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "fixedColor": "semi-dark-red",
+            "mode": "fixed"
+          }
+        }
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 12,
+        "x": 12,
+        "y": 0
+      },
+      "id": 3,
+      "options": {
+        "orientation": "horizontal",
+        "showValue": "always",
+        "xField": "IP Attaquante"
+      },
+      "targets": [
+        {
+          "columns": [
+            {
+              "selector": "attacker_ip",
+              "text": "IP Attaquante",
+              "type": "string"
+            },
+            {
+              "selector": "total_alertes",
+              "text": "Alertes Multi-Sources",
+              "type": "number"
+            }
+          ],
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "splunk-rest-api"
+          },
+          "filters": [],
+          "format": "table",
+          "global_query_id": "",
+          "parser": "backend",
+          "refId": "A",
+          "root_selector": "",
+          "source": "url",
+          "type": "csv",
+          "url": "https://192.168.20.30:8089/services/search/jobs/export",
+          "url_options": {
+            "method": "GET",
+            "params": [
+              {
+                "key": "search",
+                "value": "search (index=nids_suricata event_type=alert) OR (index=hids_wazuh) | eval attacker_ip=coalesce(src_ip, 'data.srcip') | where isnotnull(attacker_ip) | search attacker_ip=\"$src_ip\" | stats count as total_alertes by attacker_ip | sort - total_alertes | head 10 | appendpipe [stats count | where count=0 | eval attacker_ip=\"Aucune IP sur la periode\", total_alertes=0 | fields attacker_ip, total_alertes]"
+              },
+              {
+                "key": "output_mode",
+                "value": "csv"
+              },
+              {
+                "key": "earliest_time",
+                "value": "${__from:date:seconds}"
+              },
+              {
+                "key": "latest_time",
+                "value": "${__to:date:seconds}"
+              }
+            ]
+          }
+        }
+      ],
+      "title": "Top Adresses IP Attaquantes Multi-Sources (NIDS + HIDS)",
+      "type": "barchart"
+    },
+    {
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "splunk-rest-api"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 25,
+            "lineWidth": 2
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Alertes NIDS (Suricata)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "light-blue",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Alertes HIDS (Wazuh)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "orange",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 5
+      },
+      "id": 4,
+      "targets": [
+        {
+          "columns": [
+            {
+              "selector": "_time",
+              "text": "_time",
+              "type": "timestamp"
+            },
+            {
+              "selector": "NIDS",
+              "text": "Alertes NIDS (Suricata)",
+              "type": "number"
+            },
+            {
+              "selector": "HIDS",
+              "text": "Alertes HIDS (Wazuh)",
+              "type": "number"
+            }
+          ],
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "splunk-rest-api"
+          },
+          "filters": [],
+          "format": "timeseries",
+          "global_query_id": "",
+          "parser": "backend",
+          "refId": "A",
+          "root_selector": "",
+          "source": "url",
+          "type": "csv",
+          "url": "https://192.168.20.30:8089/services/search/jobs/export",
+          "url_options": {
+            "method": "GET",
+            "params": [
+              {
+                "key": "search",
+                "value": "search (index=nids_suricata event_type=alert) OR (index=hids_wazuh) | where index=\"nids_suricata\" OR tonumber('rule.level')>=$min_hids_level | eval couche=if(index=\"nids_suricata\",\"NIDS\",\"HIDS\") | timechart span=10m count by couche | eval NIDS=coalesce(NIDS,0), HIDS=coalesce(HIDS,0) | table _time, NIDS, HIDS | appendpipe [stats count | where count=0 | eval _time=now(), NIDS=0, HIDS=0 | fields _time, NIDS, HIDS]"
+              },
+              {
+                "key": "output_mode",
+                "value": "csv"
+              },
+              {
+                "key": "earliest_time",
+                "value": "${__from:date:seconds}"
+              },
+              {
+                "key": "latest_time",
+                "value": "${__to:date:seconds}"
+              }
+            ]
+          }
+        }
+      ],
+      "title": "Chronologie superposee des alertes Reseau (NIDS) vs Hotes (HIDS)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "splunk-rest-api"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 24,
+        "x": 0,
+        "y": 13
+      },
+      "id": 5,
+      "targets": [
+        {
+          "columns": [
+            {
+              "selector": "attacker_ip",
+              "text": "IP Attaquante",
+              "type": "string"
+            },
+            {
+              "selector": "debut",
+              "text": "Debut",
+              "type": "string"
+            },
+            {
+              "selector": "fin",
+              "text": "Fin",
+              "type": "string"
+            },
+            {
+              "selector": "duree_min",
+              "text": "Duree (min)",
+              "type": "number"
+            },
+            {
+              "selector": "sources_str",
+              "text": "Sources Correlees",
+              "type": "string"
+            },
+            {
+              "selector": "total_events",
+              "text": "Total Evenements",
+              "type": "number"
+            }
+          ],
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "splunk-rest-api"
+          },
+          "filters": [],
+          "format": "table",
+          "global_query_id": "",
+          "parser": "backend",
+          "refId": "A",
+          "root_selector": "",
+          "source": "url",
+          "type": "csv",
+          "url": "https://192.168.20.30:8089/services/search/jobs/export",
+          "url_options": {
+            "method": "GET",
+            "params": [
+              {
+                "key": "search",
+                "value": "search (index=nids_suricata (alert.signature=\"*Balayage SYN*\" OR alert.signature_id=1000001)) OR (index=hids_wazuh (\"rule.groups{}\"=\"authentication_failed\" OR rule.id=5763 OR rule.id=5710)) | eval attacker_ip=coalesce(src_ip, 'data.srcip') | where isnotnull(attacker_ip) | search attacker_ip=\"$src_ip\" | stats earliest(_time) as debut_ts, latest(_time) as fin_ts, values(index) as sources, count as total_events by attacker_ip | eval duree_min=round((fin_ts-debut_ts)/60, 2), debut=strftime(debut_ts,\"%Y-%m-%d %H:%M:%S\"), fin=strftime(fin_ts,\"%Y-%m-%d %H:%M:%S\"), sources_str=mvjoin(sources, \" + \") | where mvcount(sources) > 1 AND duree_min <= 10 | table attacker_ip, debut, fin, duree_min, sources_str, total_events | appendpipe [stats count | where count=0 | eval attacker_ip=\"En attente de correlation (NIDS + HIDS <= 10 min)\", debut=\"-\", fin=\"-\", duree_min=0, sources_str=\"nids_suricata + hids_wazuh\", total_events=0 | fields attacker_ip, debut, fin, duree_min, sources_str, total_events]"
+              },
+              {
+                "key": "output_mode",
+                "value": "csv"
+              },
+              {
+                "key": "earliest_time",
+                "value": "${__from:date:seconds}"
+              },
+              {
+                "key": "latest_time",
+                "value": "${__to:date:seconds}"
+              }
+            ]
+          }
+        }
+      ],
+      "title": "Incidents Correles Hybrides (Reconnaissance NIDS + Attaque HIDS)",
+      "type": "table"
+    }
+  ],
+  "refresh": "10s",
+  "schemaVersion": 39,
+  "tags": [
+    "soc",
+    "nids",
+    "hids",
+    "correlation",
+    "splunk"
+  ],
+  "templating": {
+    "list": [
+      {
+        "allValue": "*",
+        "current": {
+          "selected": true,
+          "text": "All",
+          "value": "$__all"
+        },
+        "datasource": {
+          "type": "yesoreyeram-infinity-datasource",
+          "uid": "splunk-rest-api"
+        },
+        "includeAll": true,
+        "label": "Adresse IP source",
+        "multi": false,
+        "name": "src_ip",
+        "query": {
+          "columns": [
+            {
+              "selector": "ip",
+              "text": "ip",
+              "type": "string"
+            }
+          ],
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "splunk-rest-api"
+          },
+          "filters": [],
+          "format": "table",
+          "global_query_id": "",
+          "parser": "backend",
+          "refId": "A",
+          "root_selector": "",
+          "source": "url",
+          "type": "csv",
+          "url": "https://192.168.20.30:8089/services/search/jobs/export",
+          "url_options": {
+            "method": "GET",
+            "params": [
+              {
+                "key": "search",
+                "value": "search (index=nids_suricata event_type=alert) OR (index=hids_wazuh) | eval ip=coalesce(src_ip, 'data.srcip') | where isnotnull(ip) | stats count by ip | fields ip | appendpipe [stats count | where count=0 | eval ip=\"192.168.10.10\" | fields ip]"
+              },
+              {
+                "key": "output_mode",
+                "value": "csv"
+              },
+              {
+                "key": "earliest_time",
+                "value": "${__from:date:seconds}"
+              },
+              {
+                "key": "latest_time",
+                "value": "${__to:date:seconds}"
+              }
+            ]
+          }
+        },
+        "refresh": 2,
+        "type": "query"
+      },
+      {
+        "current": {
+          "selected": true,
+          "text": "0",
+          "value": "0"
+        },
+        "includeAll": false,
+        "label": "Severite min HIDS",
+        "multi": false,
+        "name": "min_hids_level",
+        "options": [
+          {
+            "selected": true,
+            "text": "0",
+            "value": "0"
+          },
+          {
+            "selected": false,
+            "text": "5",
+            "value": "5"
+          },
+          {
+            "selected": false,
+            "text": "7",
+            "value": "7"
+          },
+          {
+            "selected": false,
+            "text": "10",
+            "value": "10"
+          },
+          {
+            "selected": false,
+            "text": "12",
+            "value": "12"
+          }
+        ],
+        "query": "0,5,7,10,12",
+        "type": "custom"
+      }
+    ]
+  },
+  "time": {
+    "from": "now-14d",
+    "to": "now"
+  },
+  "timezone": "browser",
+  "title": "Vue d'ensemble SOC Unifiee (NIDS + HIDS)",
+  "uid": "unified-soc-overview",
+  "version": 3
+}

@@ -1,0 +1,14 @@
+[Unit]
+Description=Configure NIDS capture interface enp0s3 (promiscuous + disable offloading)
+After=network-pre.target systemd-udevd.service
+Wants=network-pre.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/sbin/ip link set enp0s3 up
+ExecStart=/usr/sbin/ip link set enp0s3 promisc on
+ExecStart=/usr/sbin/ethtool -K enp0s3 gro off lro off tso off gso off
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,611 @@
+{
+  "panels": [
+    {
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "splunk-rest-api"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 20
+              },
+              {
+                "color": "red",
+                "value": 100
+              }
+            ]
+          }
+        }
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 6,
+        "x": 0,
+        "y": 0
+      },
+      "id": 1,
+      "targets": [
+        {
+          "columns": [
+            {
+              "selector": "total_hids",
+              "text": "Total HIDS",
+              "type": "number"
+            }
+          ],
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "splunk-rest-api"
+          },
+          "filters": [],
+          "format": "table",
+          "global_query_id": "",
+          "parser": "backend",
+          "refId": "A",
+          "root_selector": "",
+          "source": "url",
+          "type": "csv",
+          "url": "https://192.168.20.30:8089/services/search/jobs/export",
+          "url_options": {
+            "method": "GET",
+            "params": [
+              {
+                "key": "search",
+                "value": "search index=hids_wazuh agent.name=\"$agent_name\" | where tonumber('rule.level')>=$min_level | stats count as total_hids"
+              },
+              {
+                "key": "output_mode",
+                "value": "csv"
+              },
+              {
+                "key": "earliest_time",
+                "value": "${__from:date:seconds}"
+              },
+              {
+                "key": "latest_time",
+                "value": "${__to:date:seconds}"
+              }
+            ]
+          }
+        }
+      ],
+      "title": "Total Alertes HIDS (Wazuh)",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "splunk-rest-api"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 70
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Critique (>=12)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "red",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Haute (8-11)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "orange",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Moyenne (5-7)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "yellow",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Info (0-4)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "blue",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 18,
+        "x": 6,
+        "y": 0
+      },
+      "id": 2,
+      "targets": [
+        {
+          "columns": [
+            {
+              "selector": "_time",
+              "text": "_time",
+              "type": "timestamp"
+            },
+            {
+              "selector": "Critique",
+              "text": "Critique (>=12)",
+              "type": "number"
+            },
+            {
+              "selector": "Haute",
+              "text": "Haute (8-11)",
+              "type": "number"
+            },
+            {
+              "selector": "Moyenne",
+              "text": "Moyenne (5-7)",
+              "type": "number"
+            },
+            {
+              "selector": "Info",
+              "text": "Info (0-4)",
+              "type": "number"
+            }
+          ],
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "splunk-rest-api"
+          },
+          "filters": [],
+          "format": "timeseries",
+          "global_query_id": "",
+          "parser": "backend",
+          "refId": "A",
+          "root_selector": "",
+          "source": "url",
+          "type": "csv",
+          "url": "https://192.168.20.30:8089/services/search/jobs/export",
+          "url_options": {
+            "method": "GET",
+            "params": [
+              {
+                "key": "search",
+                "value": "search index=hids_wazuh agent.name=\"$agent_name\" | where tonumber('rule.level')>=$min_level | eval lvl=case(tonumber('rule.level')>=12,\"Critique\", tonumber('rule.level')>=8,\"Haute\", tonumber('rule.level')>=5,\"Moyenne\", true(),\"Info\") | timechart span=5m count by lvl | eval Critique=coalesce(Critique,0), Haute=coalesce(Haute,0), Moyenne=coalesce(Moyenne,0), Info=coalesce(Info,0) | table _time, Critique, Haute, Moyenne, Info | appendpipe [stats count | where count=0 | eval _time=now(), Critique=0, Haute=0, Moyenne=0, Info=0 | fields _time, Critique, Haute, Moyenne, Info]"
+              },
+              {
+                "key": "output_mode",
+                "value": "csv"
+              },
+              {
+                "key": "earliest_time",
+                "value": "${__from:date:seconds}"
+              },
+              {
+                "key": "latest_time",
+                "value": "${__to:date:seconds}"
+              }
+            ]
+          }
+        }
+      ],
+      "title": "Evolution des alertes Wazuh par niveau de regle",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "splunk-rest-api"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "fixedColor": "semi-dark-blue",
+            "mode": "fixed"
+          }
+        }
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 6
+      },
+      "id": 3,
+      "options": {
+        "orientation": "horizontal",
+        "showValue": "always",
+        "xField": "Agent / Regle"
+      },
+      "targets": [
+        {
+          "columns": [
+            {
+              "selector": "regle",
+              "text": "Agent / Regle",
+              "type": "string"
+            },
+            {
+              "selector": "hits",
+              "text": "Occurrences",
+              "type": "number"
+            }
+          ],
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "splunk-rest-api"
+          },
+          "filters": [],
+          "format": "table",
+          "global_query_id": "",
+          "parser": "backend",
+          "refId": "A",
+          "root_selector": "",
+          "source": "url",
+          "type": "csv",
+          "url": "https://192.168.20.30:8089/services/search/jobs/export",
+          "url_options": {
+            "method": "GET",
+            "params": [
+              {
+                "key": "search",
+                "value": "search index=hids_wazuh agent.name=\"$agent_name\" | where tonumber('rule.level')>=$min_level | eval regle='agent.name'.\" [\".'rule.id'.\"] \".'rule.description' | stats count as hits by regle | sort - hits | head 10 | appendpipe [stats count | where count=0 | eval regle=\"Aucune alerte HIDS sur la periode\", hits=0 | fields regle, hits]"
+              },
+              {
+                "key": "output_mode",
+                "value": "csv"
+              },
+              {
+                "key": "earliest_time",
+                "value": "${__from:date:seconds}"
+              },
+              {
+                "key": "latest_time",
+                "value": "${__to:date:seconds}"
+              }
+            ]
+          }
+        }
+      ],
+      "title": "Alertes par Agent & Top Regles Wazuh",
+      "type": "barchart"
+    },
+    {
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "splunk-rest-api"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "fixedColor": "semi-dark-purple",
+            "mode": "fixed"
+          }
+        }
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 6
+      },
+      "id": 4,
+      "options": {
+        "orientation": "horizontal",
+        "showValue": "always",
+        "xField": "Alerte SSH / Sudo / Apache"
+      },
+      "targets": [
+        {
+          "columns": [
+            {
+              "selector": "desc",
+              "text": "Alerte SSH / Sudo / Apache",
+              "type": "string"
+            },
+            {
+              "selector": "hits",
+              "text": "Hits",
+              "type": "number"
+            }
+          ],
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "splunk-rest-api"
+          },
+          "filters": [],
+          "format": "table",
+          "global_query_id": "",
+          "parser": "backend",
+          "refId": "A",
+          "root_selector": "",
+          "source": "url",
+          "type": "csv",
+          "url": "https://192.168.20.30:8089/services/search/jobs/export",
+          "url_options": {
+            "method": "GET",
+            "params": [
+              {
+                "key": "search",
+                "value": "search index=hids_wazuh (\"rule.groups{}\"=\"sshd\" OR \"rule.groups{}\"=\"authentication_failed\" OR \"rule.groups{}\"=\"sudo\" OR \"rule.groups{}\"=\"apache\" OR \"rule.groups{}\"=\"web\") agent.name=\"$agent_name\" | eval desc=\"[\".'rule.id'.\"] \".'rule.description' | stats count as hits by desc | sort - hits | head 10 | appendpipe [stats count | where count=0 | eval desc=\"Aucune alerte SSH/Apache sur la periode\", hits=0 | fields desc, hits]"
+              },
+              {
+                "key": "output_mode",
+                "value": "csv"
+              },
+              {
+                "key": "earliest_time",
+                "value": "${__from:date:seconds}"
+              },
+              {
+                "key": "latest_time",
+                "value": "${__to:date:seconds}"
+              }
+            ]
+          }
+        }
+      ],
+      "title": "Top Alertes Authentification SSH, Sudo & Apache",
+      "type": "barchart"
+    },
+    {
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "splunk-rest-api"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 14
+      },
+      "id": 5,
+      "targets": [
+        {
+          "columns": [
+            {
+              "selector": "ts",
+              "text": "Horodatage",
+              "type": "string"
+            },
+            {
+              "selector": "agent.name",
+              "text": "Agent",
+              "type": "string"
+            },
+            {
+              "selector": "rule.id",
+              "text": "Rule ID",
+              "type": "string"
+            },
+            {
+              "selector": "lvl",
+              "text": "Niveau",
+              "type": "number"
+            },
+            {
+              "selector": "syscheck.event",
+              "text": "Action",
+              "type": "string"
+            },
+            {
+              "selector": "syscheck.path",
+              "text": "Fichier",
+              "type": "string"
+            },
+            {
+              "selector": "rule.description",
+              "text": "Description",
+              "type": "string"
+            }
+          ],
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "splunk-rest-api"
+          },
+          "filters": [],
+          "format": "table",
+          "global_query_id": "",
+          "parser": "backend",
+          "refId": "A",
+          "root_selector": "",
+          "source": "url",
+          "type": "csv",
+          "url": "https://192.168.20.30:8089/services/search/jobs/export",
+          "url_options": {
+            "method": "GET",
+            "params": [
+              {
+                "key": "search",
+                "value": "search index=hids_wazuh (\"rule.groups{}\"=\"syscheck\" OR rule.id=100101 OR rule.id=100103) agent.name=\"$agent_name\" | eval ts=strftime(_time,\"%Y-%m-%d %H:%M:%S\"), lvl=tonumber('rule.level') | sort - lvl, - _time | table ts, agent.name, rule.id, lvl, syscheck.event, syscheck.path, rule.description | head 30 | appendpipe [stats count | where count=0 | eval ts=\"N/A\", \"agent.name\"=\"serveur-cible\", \"rule.id\"=\"-\", lvl=0, \"syscheck.event\"=\"none\", \"syscheck.path\"=\"-\", \"rule.description\"=\"Aucun evenement FIM sur la periode\" | fields - count]"
+              },
+              {
+                "key": "output_mode",
+                "value": "csv"
+              },
+              {
+                "key": "earliest_time",
+                "value": "${__from:date:seconds}"
+              },
+              {
+                "key": "latest_time",
+                "value": "${__to:date:seconds}"
+              }
+            ]
+          }
+        }
+      ],
+      "title": "Evenements d'integrite des fichiers (FIM / Syscheck)",
+      "type": "table"
+    }
+  ],
+  "refresh": "10s",
+  "schemaVersion": 39,
+  "tags": [
+    "soc",
+    "hids",
+    "wazuh",
+    "fim",
+    "splunk"
+  ],
+  "templating": {
+    "list": [
+      {
+        "allValue": "*",
+        "current": {
+          "selected": true,
+          "text": "All",
+          "value": "$__all"
+        },
+        "datasource": {
+          "type": "yesoreyeram-infinity-datasource",
+          "uid": "splunk-rest-api"
+        },
+        "includeAll": true,
+        "label": "Agent Wazuh",
+        "multi": false,
+        "name": "agent_name",
+        "query": {
+          "columns": [
+            {
+              "selector": "agent.name",
+              "text": "agent.name",
+              "type": "string"
+            }
+          ],
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "splunk-rest-api"
+          },
+          "filters": [],
+          "format": "table",
+          "global_query_id": "",
+          "parser": "backend",
+          "refId": "A",
+          "root_selector": "",
+          "source": "url",
+          "type": "csv",
+          "url": "https://192.168.20.30:8089/services/search/jobs/export",
+          "url_options": {
+            "method": "GET",
+            "params": [
+              {
+                "key": "search",
+                "value": "search index=hids_wazuh | stats count by agent.name | fields agent.name | appendpipe [stats count | where count=0 | eval \"agent.name\"=\"serveur-cible\" | fields \"agent.name\"]"
+              },
+              {
+                "key": "output_mode",
+                "value": "csv"
+              },
+              {
+                "key": "earliest_time",
+                "value": "${__from:date:seconds}"
+              },
+              {
+                "key": "latest_time",
+                "value": "${__to:date:seconds}"
+              }
+            ]
+          }
+        },
+        "refresh": 2,
+        "type": "query"
+      },
+      {
+        "current": {
+          "selected": true,
+          "text": "0",
+          "value": "0"
+        },
+        "includeAll": false,
+        "label": "Niveau minimum",
+        "multi": false,
+        "name": "min_level",
+        "options": [
+          {
+            "selected": true,
+            "text": "0",
+            "value": "0"
+          },
+          {
+            "selected": false,
+            "text": "3",
+            "value": "3"
+          },
+          {
+            "selected": false,
+            "text": "5",
+            "value": "5"
+          },
+          {
+            "selected": false,
+            "text": "7",
+            "value": "7"
+          },
+          {
+            "selected": false,
+            "text": "10",
+            "value": "10"
+          },
+          {
+            "selected": false,
+            "text": "12",
+            "value": "12"
+          }
+        ],
+        "query": "0,3,5,7,10,12",
+        "type": "custom"
+      }
+    ]
+  },
+  "time": {
+    "from": "now-24h",
+    "to": "now"
+  },
+  "timezone": "browser",
+  "title": "Supervision HIDS - Wazuh",
+  "uid": "hids-wazuh",
+  "version": 4
+}

@@ -1,0 +1,25 @@
+# OS & Editor
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# Secrets & Environment
+.env
+*.pem
+*.key
+*.crt
+*credentials*
+*secret*
+
+# Logs & VirtualBox artifacts
+*.log
+*.pcap
+*.vdi
+*.vmdk
+*.vbox
+*.ova
+*.sav

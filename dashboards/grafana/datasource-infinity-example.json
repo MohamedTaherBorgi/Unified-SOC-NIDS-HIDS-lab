@@ -1,0 +1,20 @@
+{
+  "name": "Splunk-REST-API",
+  "uid": "splunk-rest-api",
+  "type": "yesoreyeram-infinity-datasource",
+  "access": "proxy",
+  "basicAuth": true,
+  "basicAuthUser": "${SPLUNK_USERNAME}",
+  "jsonData": {
+    "auth_method": "basicAuth",
+    "tlsSkipVerify": true,
+    "allowedHosts": [
+      "https://192.168.20.30:8089"
+    ],
+    "customHealthCheckEnabled": true,
+    "customHealthCheckUrl": "https://192.168.20.30:8089/services/server/info?output_mode=json"
+  },
+  "secureJsonData": {
+    "basicAuthPassword": "${SPLUNK_PASSWORD}"
+  }
+}

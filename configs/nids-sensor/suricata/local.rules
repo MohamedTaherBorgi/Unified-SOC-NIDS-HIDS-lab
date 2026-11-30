@@ -1,0 +1,11 @@
+# Regle 1 : Detection d'un balayage de ports SYN vers HOME_NET
+alert tcp any any -> $HOME_NET any (msg:"LOCAL NIDS - Balayage SYN Nmap detecte"; flags:S; threshold:type both, track by_src, count 20, seconds 5; classtype:attempted-recon; sid:1000001; rev:1;)
+
+# Regle 2 : Detection du User-Agent d'outils d'audit/attaque Web (Nikto / sqlmap)
+alert http any any -> $HOME_NET any (msg:"LOCAL NIDS - Outil d'attaque Web detecte (User-Agent)"; http.user_agent; content:"Nikto"; nocase; classtype:web-application-attack; sid:1000002; rev:1;)
+
+# Regle 3 : Tentative d'injection SQL dans une requete HTTP
+alert http any any -> $HOME_NET any (msg:"LOCAL NIDS - Tentative d'injection SQL HTTP"; http.uri; content:"UNION"; nocase; content:"SELECT"; nocase; distance:0; classtype:web-application-attack; sid:1000003; rev:1;)
+
+# Regle 4 (bonus) : Detection User-Agent sqlmap
+alert http any any -> $HOME_NET any (msg:"LOCAL NIDS - Outil sqlmap detecte (User-Agent)"; http.user_agent; content:"sqlmap"; nocase; classtype:web-application-attack; sid:1000004; rev:1;)
